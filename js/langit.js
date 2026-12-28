@@ -49,7 +49,7 @@ void main(){
     kini;
   const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ukur = () => {
-    const s = Math.min(1, 900 / innerWidth) * Math.min(devicePixelRatio, 1.5);
+    const s = Math.min(1, 900 / innerWidth) * Math.min(devicePixelRatio, 1.5) * (/[?&]tv\b/.test(location.search) ? 0.6 : 1);
     cv.width = Math.round(innerWidth * s);
     cv.height = Math.round(innerHeight * s);
     gl.viewport(0, 0, cv.width, cv.height);
@@ -57,7 +57,12 @@ void main(){
   };
   const gambar = (t) => {
     requestAnimationFrame(gambar);
-    if (document.hidden || document.documentElement.dataset.tutup == '1' || t - akhir < (tenang ? 900 : 32)) return;
+    if (
+      document.hidden ||
+      document.documentElement.dataset.tutup == '1' ||
+      t - akhir < (tenang ? 900 : document.documentElement.classList.contains('tv') ? 140 : 32)
+    )
+      return;
     const dt = Math.min(0.2, (t - akhir) / 1000),
       k = tenang ? 1 : 1 - Math.exp(-dt * 5);
     akhir = t;

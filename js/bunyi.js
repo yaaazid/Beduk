@@ -189,9 +189,10 @@ const Alarm = (() => {
   const mulai = (ambilDaftar, saatBunyi, tiapDetik) => {
     daftar = ambilDaftar;
     dengar = saatBunyi;
-    let cek = Date.now();
+    const pas = () => Date.now() + (window.GESER || 0);
+    let cek = pas();
     const jalan = () => {
-      const kini = Date.now(),
+      const kini = pas(),
         dari = Math.max(cek, kini - 18e4); // telat karena perangkat tidur: masih dibunyikan kalau di bawah 3 menit
       for (const x of daftar(kini)) if (x.t > dari - 1 && x.t <= kini && !pernah.has(x.id + x.t)) (pernah.add(x.id + x.t), dengar(x));
       cek = kini;

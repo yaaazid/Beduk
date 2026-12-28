@@ -1,5 +1,5 @@
 /* Menyimpan aplikasi supaya tetap terbuka tanpa internet. Naikkan VERSI setiap ada perubahan. */
-const VERSI = 'beduk-2';
+const VERSI = 'beduk-3';
 const INTI = [
   './',
   'css/gaya.css',
@@ -9,7 +9,9 @@ const INTI = [
   'js/app.js',
   'js/halaman.js',
   'js/ibadah.js',
+  'js/tv.js',
   'js/mulai.js',
+  'tv/',
   'lib/adhan.js',
   'font/reem.woff2',
   'font/figtree.woff2',
@@ -59,7 +61,7 @@ self.addEventListener('fetch', (e) => {
     return e.respondWith(
       fetch(e.request)
         .then(simpan)
-        .catch(() => caches.match('./', { ignoreSearch: true })),
+        .catch(() => caches.match(e.request, { ignoreSearch: true }).then((r) => r || caches.match('./', { ignoreSearch: true }))),
     );
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((r) => r || fetch(e.request).then(simpan)));
 });

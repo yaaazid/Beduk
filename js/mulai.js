@@ -110,22 +110,24 @@ const segarkan = () => {
   const lain = (e) => {
     e.preventDefault();
     const d = Dialog.buka(
-      `<h2>Lainnya</h2>${LAIN.map(([g, L]) => `<h3>${g}</h3><div class="lain">${L.map(([a, n]) => `<a href="#${a}">${ik(a)}${n}</a>`).join('')}</div>`).join('')}<h3>Alat</h3><div class="lain"><button type="button" data-surau>${ik('waktu')}Mode jam surau</button><button type="button" data-atur>${ik('bel')}Azan dan jadwal</button></div>`,
+      `<h2>Lainnya</h2>${LAIN.map(([g, L]) => `<h3>${g}</h3><div class="lain">${L.map(([a, n]) => `<a href="#${a}">${ik(a)}${n}</a>`).join('')}</div>`).join('')}<h3>Alat</h3><div class="lain"><button type="button" data-surau>${ik('waktu')}Mode jam surau</button><button type="button" data-tv>${ik('tv')}Pasang di TV masjid</button><button type="button" data-atur>${ik('bel')}Azan dan jadwal</button></div>`,
       'bawah lebar',
     );
     $$('a', d).forEach((a) => (a.onclick = () => d.close()));
     $('[data-surau]', d).onclick = () => (d.close(), Surau.buka());
+    $('[data-tv]', d).onclick = () => Tv.atur();
     $('[data-atur]', d).onclick = () => Dialog.atur();
   };
   $$('[data-lain]').forEach((a) => (a.onclick = lain));
   H.muatHijri(await Data.ambil('hijri'));
+  if (Tv.on) Tv.terapkan();
   if (!Langit.mulai($('#langit'))) document.documentElement.classList.add('tanpa-langit');
   Depan.mulai();
   Pandang.susun();
   Depan.lukis();
   Pandang.susun();
   Depan.lukis();
-  Kunang.mulai();
+  if (!Tv.on) Kunang.mulai();
   let lb = innerWidth,
     tg = innerHeight;
   addEventListener('resize', () => {
@@ -160,11 +162,12 @@ const segarkan = () => {
   });
   addEventListener('hashchange', buka);
   addEventListener('keydown', (e) => {
-    if (e.key == 'Escape' && !$('#dlg').open) !$('#jam').hidden ? Surau.tutup() : location.hash.length > 1 && (location.hash = 'waktu');
+    if (e.key == 'Escape' && !$('#dlg').open) !$('#jam').hidden ? Tv.on || Surau.tutup() : location.hash.length > 1 && (location.hash = 'waktu');
   });
   // peramban baru mengizinkan suara setelah layar disentuh
   if (S.alarm) addEventListener('pointerdown', () => (Bunyi.buka(), setTimeout(() => Depan.tombol(), 200)), { once: true });
   await buka();
   document.documentElement.classList.add('siap');
+  Tv.mulai();
   if ('serviceWorker' in navigator && location.protocol == 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

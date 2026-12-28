@@ -129,6 +129,7 @@ ul {
 #dunia {
   position: fixed;
   inset: 0;
+  height: 100vh;
   height: 100lvh;
   overflow: hidden;
   background: linear-gradient(#22508f, #c2dcea);
@@ -1767,28 +1768,34 @@ dialog input[type='search'] {
 #jam {
   position: fixed;
   z-index: 70;
-  inset: 0;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
   color: #fff;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(18px, 4vmin, 60px);
-  background: linear-gradient(#0009, #0003 45%, #000c);
-  text-shadow: 0 2px 30px #000a;
+  padding: clamp(18px, 4.6vmin, 70px) clamp(18px, 4vw, 90px);
+  background: linear-gradient(rgba(4, 12, 20, 0.72), rgba(4, 12, 20, 0.28) 45%, rgba(4, 12, 20, 0.86));
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.65);
+  transition: background 2s;
+}
+#jam > :not(.jm-tb, .jm-suara) {
+  transform: translate(var(--gx, 0), var(--gy, 0));
 }
 .jm-atas {
   padding-right: 104px;
 }
 .jm-atas h2 {
-  font-size: clamp(28px, 6vmin, 74px);
-  outline-offset: 8px;
+  font-size: clamp(28px, 7vmin, 90px);
 }
 .jm-atas p {
-  font-size: clamp(17px, 2.8vmin, 34px);
+  font-size: clamp(17px, 3.2vmin, 40px);
   white-space: pre-wrap;
 }
 .jm-angka {
-  font: 600 min(31vw, 46vh)/0.86 Reem;
+  font: 600 min(27vw, 42vh) / 0.86 Reem;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -1810,11 +1817,24 @@ dialog input[type='search'] {
   }
 }
 .jm-pesan {
-  font-size: clamp(22px, 5vmin, 58px);
+  font-size: clamp(22px, 5.4vmin, 66px);
+  line-height: 1.2;
 }
 .jm-pesan b {
   color: #ffcf7c;
   font-variant-numeric: tabular-nums;
+}
+.jm-info {
+  font-size: clamp(16px, 3.1vmin, 40px);
+  line-height: 1.35;
+  min-height: 2.7em;
+  max-width: 60ch;
+  display: flex;
+  align-items: center;
+  transition: opacity 0.4s;
+}
+.jm-info.ganti {
+  opacity: 0;
 }
 #jam ol {
   display: grid;
@@ -1825,15 +1845,15 @@ dialog input[type='search'] {
   text-shadow: none;
 }
 #jam li {
-  padding: clamp(9px, 1.8vmin, 24px) clamp(12px, 2.2vmin, 30px);
+  padding: clamp(9px, 1.8vmin, 26px) clamp(12px, 2.2vmin, 34px);
 }
 #jam li span {
   display: block;
-  font-size: clamp(15px, 2.5vmin, 30px);
+  font-size: clamp(15px, 3vmin, 38px);
   color: #a9bdb8;
 }
 #jam li b {
-  font: 600 clamp(24px, 5.6vmin, 72px)/1.05 Reem;
+  font: 600 clamp(24px, 6.4vmin, 84px) / 1.05 Reem;
   font-variant-numeric: tabular-nums;
 }
 #jam li.kini {
@@ -1843,19 +1863,124 @@ dialog input[type='search'] {
 #jam li.kini span {
   color: inherit;
 }
-#jam > .tbl {
+/* menunggu iqamah: hitung mundurnya jadi yang terbesar */
+#jam[data-fase='iqamah'] .jm-angka {
+  color: #ffcf7c;
+}
+/* selama salat: hampir gelap, supaya tidak mengganggu yang salat */
+#jam[data-fase='salat'],
+#jam[data-fase='khutbah'] {
+  background: #000;
+  color: #7f776a;
+  text-shadow: none;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+#jam[data-fase='salat'] :is(ol, .jm-atas),
+#jam[data-fase='khutbah'] :is(ol, .jm-atas) {
+  display: none;
+}
+#jam[data-fase='salat'] .jm-angka,
+#jam[data-fase='khutbah'] .jm-angka {
+  font-size: min(13vw, 24vh);
+  margin-bottom: 0.3em;
+}
+#jam[data-fase='salat'] small,
+#jam[data-fase='khutbah'] small {
+  display: none;
+}
+.jm-tb {
   position: absolute;
-  right: clamp(18px, 4vmin, 60px);
-  top: clamp(18px, 4vmin, 60px);
-  background: #0c181dcc;
-  color: #fff;
+  right: clamp(18px, 4vw, 90px);
+  top: clamp(18px, 4.6vmin, 70px);
+  display: flex;
+  gap: 8px;
   text-shadow: none;
 }
-#jam:not(:hover, :focus-within) > .tbl {
-  opacity: 0.35;
+.jm-tb .tbl {
+  background: #0c181d;
+  color: #fff;
 }
-body:has(#jam:not([hidden])) :is(#atas, #dok, #utama, #hal) {
+#jam:not(:hover):not(:focus-within):not(.bertombol) .jm-tb {
+  opacity: 0;
+}
+.tv [data-keluar] {
+  display: none;
+}
+.jm-suara {
+  align-self: flex-start;
+  font-size: clamp(18px, 3.4vmin, 40px) !important;
+  min-height: 2.6em !important;
+  text-shadow: none;
+}
+.tv :focus-visible,
+.berjam .bertombol :focus {
+  outline: 5px solid #fff;
+  outline-offset: 3px;
+}
+.berjam :is(#atas, #dok, #utama, #hal) {
   visibility: hidden;
+}
+.tv-link {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--lembut);
+  overflow-wrap: anywhere;
+  font-size: 15px;
+  max-height: 7.5em;
+  overflow: auto;
+}
+.dua {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 12px;
+  margin: 8px 0;
+}
+.layar .koreksi select {
+  padding: 0 4px;
+  text-align: center;
+}
+.layar textarea {
+  margin-bottom: 8px;
+}
+@media (min-width: 700px) {
+}
+@media (max-width: 699px) {
+  .jm-atas {
+    padding: 58px 0 0;
+  }
+  .jm-tb {
+    left: 18px;
+    right: auto;
+  }
+  #jam:not(.bertombol) .jm-tb {
+    opacity: 1 !important;
+  }
+}
+/* layar TV: tulisan pengaturan lebih besar */
+.tv dialog {
+  width: min(92vw, 860px);
+  max-width: none;
+  font-size: 21px;
+}
+.tv dialog :is(.tbl, select, input, .kecil, label > span) {
+  font-size: 20px;
+}
+.tv #kabar {
+  font-size: 22px;
+}
+@media (min-height: 900px) {
+  .tv .gapura {
+    width: 820px;
+  }
+  .tv .gapura li span {
+    font-size: 40px;
+  }
+  .tv .gapura li small,
+  .tv .gapura p {
+    font-size: 25px;
+  }
 }
 
 /* ---------- layar lebar ---------- */
@@ -1873,9 +1998,6 @@ body:has(#jam:not([hidden])) :is(#atas, #dok, #utama, #hal) {
   }
   .suara {
     grid-template-columns: repeat(4, 1fr);
-  }
-  #jam ol {
-    grid-template-columns: repeat(6, 1fr);
   }
   .l-raya {
     grid-template-columns: repeat(3, 1fr);
@@ -2056,9 +2178,6 @@ body:has(#jam:not([hidden])) :is(#atas, #dok, #utama, #hal) {
   #kabar {
     bottom: 36px;
   }
-  #jam .jm-angka {
-    font-size: min(27vw, 50vh);
-  }
 }
 @media (max-height: 520px) and (min-width: 600px) {
   #dok {
@@ -2120,9 +2239,6 @@ body:has(#jam:not([hidden])) :is(#atas, #dok, #utama, #hal) {
   }
   #atas {
     padding-top: 10px;
-  }
-  #jam .jm-angka {
-    font-size: 38vh;
   }
 }
 @media (max-width: 699px) {
@@ -3013,5 +3129,33 @@ dialog.bawah h3 {
 @media (max-width: 999px) and (min-height: 521px) {
   .lk-n {
     bottom: calc(86px + var(--s));
+  }
+}
+
+/* ---------- penyesuaian layar dinding ---------- */
+.bisu .jm-info {
+  display: none;
+}
+@media (min-width: 700px) {
+  #jam ol {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .tv .gapura {
+    width: min(62vw, 1100px);
+    border-radius: 30vw 30vw 24px 24px / 15vw 15vw 24px 24px;
+  }
+  .tv .gapura h2 {
+    font-size: 9vmin;
+  }
+  .tv .gapura li span {
+    font-size: 4.3vmin;
+  }
+  .tv .gapura :is(li small, p) {
+    font-size: 2.7vmin;
+  }
+}
+@media (min-width: 700px) and (orientation: landscape) {
+  .tv .gapura {
+    padding-top: 9vh;
   }
 }

@@ -15,9 +15,18 @@ Jadwal salat dan azan dengan suasana surau kayu Nusantara. Langitnya mengikuti p
 - **Kiblat** dengan kompas, atau dengan arah matahari kalau HP-nya tidak punya kompas.
 - **Quran** 114 surah dengan terjemahan, latin, pencarian, penanda, dan murottal lima qari.
 - **Doa dan dzikir**, Asmaulhusna, **tasbih**, **catatan ibadah**, dan **zakat**.
-- **Mode jam surau** untuk layar besar di masjid, dengan hitung mundur iqamah.
+- **Layar masjid** untuk TV: jam besar, hitung mundur iqamah tiap waktu, layar gelap selama salat dan khutbah, serta pengumuman bergantian.
 
 Setelah dibuka sekali, semuanya jalan tanpa internet kecuali murottal dan surah yang belum pernah dibuka.
+
+## Memasang di TV
+
+Buka langsung di peramban TV, jangan lewat cast, supaya tajam dan tidak telat.
+
+- Ketik `yaaazid.github.io/Beduk/tv`, lalu isi pengaturannya pakai remote.
+- Atau buat linknya dari HP: **Lainnya**, **Pasang di TV masjid**, **Salin link**. Nama masjid, kota, iqamah, dan pengumumannya ikut terbawa.
+
+Setiap TV dinyalakan, tekan OK sekali supaya azannya bersuara, karena peramban tidak mengizinkan suara sebelum ada tombol yang ditekan.
 
 ## Batas alarm di web
 
@@ -47,6 +56,7 @@ Setiap mengubah berkas, naikkan `VERSI` di `sw.js` supaya pengguna lama mendapat
 | `js/langit.js` | Langit WebGL |
 | `js/app.js` | Layar depan, azan, jam surau, pengaturan |
 | `js/halaman.js` | Kalender, kiblat, Quran, doa, tasbih, catatan, zakat, jadwal |
+| `js/tv.js` | Layar masjid, link TV, dan remote |
 | `js/ibadah.js` | Target, khatam, hafalan, panduan, puasa, hadis, hijaiyah, kartu |
 | `alat/seni/surau.py` | Adegan surau untuk Blender |
 | `alat/` | Pembuat data, ikon, dan uji |

@@ -5,6 +5,7 @@ const $ = (s, e = document) => e.querySelector(s),
   angka = (n, d = 0) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d }),
   rupiah = (n) => 'Rp' + angka(Math.round(n));
 const IK = {
+  tv: 'M3 5h18v12H3ZM8 21h8M12 17v4',
   bagi: 'M12 4v11M8 8l4-4l4 4M5 13v7h14v-7',
   ibadah:
     'M12 3c3 4 5 6 5 9.500a5 5 0 0 1-10 0C7 9 9 7 12 3ZM12 11.500c1.200 1.400 1.700 2.200 1.700 3.200a1.700 1.700 0 0 1-3.400 0c0-1 .5-1.800 1.700-3.200M8 21h8',
@@ -56,6 +57,13 @@ const BAWAAN = {
   muazin: 'doha',
   surau: '',
   iqamah: 10,
+  iqm: null,
+  suaraTv: 'azan',
+  gelapSalat: true,
+  lamaSalat: 10,
+  lamaJumat: 40,
+  info: [],
+  tvLink: '',
   catat: {},
   hutang: 0,
   tasbih: { p: 0, n: 0, hari: 0, total: 0, k: 0 },
@@ -404,8 +412,8 @@ const daftarAlarm = (t) => {
   for (const d of [0, 1]) {
     const w = { ...jadwal(h + d), tahajud: H.sepertiga(h + d, S.kota, aturan()) };
     for (const n in S.bunyi) {
-      if (S.bunyi[n] == 'mati') continue;
-      r.push({ id: n, n, t: w[n], h: h + d, suara: S.bunyi[n] });
+      if (S.bunyi[n] == 'mati' && !(Surau.on && LIMAS.includes(n))) continue;
+      r.push({ id: n, n, t: w[n], h: h + d, suara: Surau.on && LIMAS.includes(n) ? S.suaraTv : S.bunyi[n] });
       if (S.awal && H.WAKTU.includes(n)) r.push({ id: 'awal' + n, n, awal: true, t: w[n] - S.awal * 6e4, h: h + d });
     }
     if (S.sahur[h + d]) r.push({ id: 'sahur', n: 'sahur', t: w.imsak - 18e5, h: h + d, suara: 'beduk' });
@@ -442,14 +450,14 @@ const Azan = {
             .map((l) => `<li><span lang="ar" dir="rtl">${l[0]}</span><small>${l[1]}${l[2] > 1 ? ', dua kali' : ''}</small></li>`)
             .join('')}</ol>`
         : `<p class="pesan">${pesan}</p>`
-    }<div class="aksi"><button class="tbl isi" data-stop type="button">Matikan suara</button>${salat ? '<button class="tbl" data-catat type="button">Sudah salat</button>' : ''}</div></div>`;
+    }<div class="aksi"><button class="tbl isi" data-stop type="button">Matikan suara</button>${salat && !Surau.on ? '<button class="tbl" data-catat type="button">Sudah salat</button>' : ''}</div></div>`;
     e.hidden = false;
     getar([400, 200, 400, 200, 800]);
     const tutup = () => (Bunyi.stop(), (e.hidden = true), clearInterval(i), Depan.lukis());
     const l = $$('li', e);
     let k = 0;
     const tuju = (n) => l.forEach((q, j) => q.classList.toggle('kini', j == n));
-    const i = x.suara == 'azan' ? 0 : setInterval(() => tuju(Math.min(++k, l.length - 1)), 4200);
+    const i = x.suara == 'azan' ? 0 : setInterval(() => tuju(Math.min(++k, l.length - 1)), x.suara == 'senyap' ? 2e4 : 4200);
     // tiap baris dibaca satu atau dua kali
     const kata = (n) => {
       let s = 0;
@@ -459,9 +467,12 @@ const Azan = {
     l[0]?.classList.add('kini');
     $('[data-stop]', e).onclick = tutup;
     $('[data-stop]', e).focus();
-    if (salat) $('[data-catat]', e).onclick = () => (Catat.set(x.h, x.n, 1), tutup(), kabar(`${nm} dicatat`));
-    await Bunyi.bunyikan(x.suara, { volume: S.volume, subuh: x.n == 'subuh', muazin: S.muazin, kata });
+    if (salat && !Surau.on) $('[data-catat]', e).onclick = () => (Catat.set(x.h, x.n, 1), tutup(), kabar(`${nm} dicatat`));
+    if (x.suara != 'senyap') await Bunyi.bunyikan(x.suara, { volume: S.volume, subuh: x.n == 'subuh', muazin: S.muazin, kata });
     const b = $('[data-stop]', e);
+    if (x.suara == 'senyap') await new Promise((y) => (e._s = setTimeout(y, 18e4)));
+    // layar dinding menutup sendiri, lalu lanjut ke hitung mundur iqamah
+    if (Surau.on && !e.hidden && e.contains(b)) return tutup();
     if (b) b.textContent = 'Tutup';
   },
   dengar(x) {
@@ -472,52 +483,6 @@ const Azan = {
       return kabar(`${S.awal} menit lagi masuk ${nm}`);
     }
     Azan.buka(x);
-  },
-};
-
-/* ---------- mode jam surau: layar besar untuk dinding ---------- */
-const Surau = {
-  on: false,
-  async buka() {
-    Bunyi.buka();
-    this.on = true;
-    Depan.pulang();
-    const e = $('#jam');
-    e.hidden = false;
-    e.innerHTML = `<div class="jm-atas"><h2 contenteditable="plaintext-only" spellcheck="false" aria-label="Nama surau, bisa diubah">${aman(S.surau || 'Surau ' + S.kota.n)}</h2><p></p></div><div class="jm-angka"></div><p class="jm-pesan"></p><ol></ol><button class="tbl" type="button">Keluar</button>`;
-    $('h2', e).onblur = (v) => simpan({ surau: v.target.textContent.trim().slice(0, 60) });
-    $('h2', e).onkeydown = (v) => v.key == 'Enter' && (v.preventDefault(), v.target.blur());
-    $('button', e).onclick = () => this.tutup();
-    this.detik();
-    document.documentElement.requestFullscreen?.().catch(() => {});
-    if (!(await Alarm.nyala(true))) kabar('Layar bisa mati sendiri di perangkat ini. Matikan kunci otomatisnya.');
-    if (!S.alarm) nyalakanAlarm(true);
-  },
-  tutup() {
-    this.on = false;
-    $('#jam').hidden = true;
-    Alarm.nyala(false);
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  },
-  detik() {
-    if (!this.on) return;
-    const e = $('#jam'),
-      t = kini(),
-      z = H.diZona(t, S.kota.tz),
-      w = jadwal(z.hari),
-      n = berikut(t),
-      sk = sekarangWaktu(t);
-    $('.jm-angka', e).innerHTML = `${H.dua(z.j)}<i>.</i>${H.dua(z.n)}<small>${H.dua(z.s)}</small>`;
-    $('.jm-atas p', e).textContent = `${tulisT(z.hari)}  /  ${tulisH(hijriKini(t))}`;
-    const lalu = sk != 'terbit' ? t - w[sk] : 1e9,
-      iq = S.iqamah * 6e4 - lalu;
-    $('.jm-pesan', e).innerHTML =
-      lalu >= 0 && iq > 0
-        ? `Iqamah ${namaWaktu(sk, z.hari)} <b>${sisa(iq, true)}</b> lagi`
-        : `${namaWaktu(n.n, n.h)} <b>${sisa(n.t - t, true)}</b> lagi`;
-    $('ol', e).innerHTML = H.WAKTU.map(
-      (q) => `<li class="${q == n.n && n.h == z.hari ? 'kini' : ''}"><span>${namaWaktu(q, z.hari)}</span><b>${pukul(w[q])}</b></li>`,
-    ).join('');
   },
 };
 
