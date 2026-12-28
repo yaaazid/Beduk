@@ -3159,3 +3159,53 @@ dialog.bawah h3 {
     padding-top: 9vh;
   }
 }
+
+/* ---------- mode ringan untuk TV: satu gambar diam, tanpa bayangan kabur dan animasi ---------- */
+.jm-angka b {
+  font-weight: inherit;
+  word-spacing: 0;
+}
+.tv :is(#dunia, #atas, #dok, #utama, #hal) {
+  display: none !important;
+}
+.tv #jam {
+  background: #08131a center / cover no-repeat;
+  text-shadow: none;
+  transition: none;
+}
+.tv #jam[data-fase='salat'],
+.tv #jam[data-fase='khutbah'] {
+  background: #000 !important;
+}
+.tv *,
+.tv *::before,
+.tv *::after {
+  animation: none !important;
+  transition: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.tv :is(.jm-angka, .jm-pesan, .jm-atas p, .jm-info, #jam ol) {
+  contain: layout paint;
+}
+.tv .jm-angka {
+  padding: 0.04em 0.06em 0.04em 0;
+  align-self: flex-start;
+}
+.tv .gapura {
+  background: #0f3f39;
+  box-shadow: inset 0 0 0 6px #e6a53a;
+}
+.tv #azan {
+  background: rgba(6, 18, 24, 0.8);
+}
+.tv #kabar {
+  box-shadow: none;
+}
+.tv :is([data-fase='salat'], [data-fase='khutbah']) .jm-angka {
+  align-self: center;
+  padding-right: 0;
+}
+.tv :is(.jm-pesan, .jm-info, .jm-atas) {
+  text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
+}

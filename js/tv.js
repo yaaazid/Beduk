@@ -10,11 +10,12 @@ const Surau = {
     Bunyi.buka();
     this.on = true;
     this.f = '';
+    this.m = null;
     Depan.pulang();
     document.documentElement.classList.add('berjam');
     const e = $('#jam');
     e.hidden = false;
-    e.innerHTML = `<div class="jm-atas"><h2></h2><p></p></div><div class="jm-angka"></div><p class="jm-pesan"></p><p class="jm-info"></p><ol></ol><div class="jm-tb"><button class="tbl" type="button" data-atur>${ik('atur')}Atur layar</button><button class="tbl" type="button" data-keluar>Keluar</button></div>`;
+    e.innerHTML = `<div class="jm-atas"><h2></h2><p></p></div><div class="jm-angka"><b></b><small></small></div><p class="jm-pesan"></p><p class="jm-info"></p><ol></ol><div class="jm-tb"><button class="tbl" type="button" data-atur>${ik('atur')}Atur layar</button><button class="tbl" type="button" data-keluar>Keluar</button></div>`;
     $('[data-atur]', e).onclick = () => Tv.atur();
     $('[data-keluar]', e).onclick = () => this.tutup();
     this.nama();
@@ -98,24 +99,39 @@ const Surau = {
       if (f.j == 'salat' || f.j == 'khutbah') $('#azan').hidden = true;
     }
     const iq = f.j == 'iqamah',
-      gelap = f.j == 'salat' || f.j == 'khutbah';
-    $('.jm-angka', e).innerHTML = iq ? sisa(f.sisa, true).replace(':', '<i>:</i>') : `${jam}<small>${H.dua(z.s)}</small>`;
-    $('.jm-atas p', e).textContent = `${iq ? `${H.dua(z.j)}.${H.dua(z.n)}  /  ` : ''}${tulisT(z.hari)}  /  ${tulisH(hijriKini(t))}`;
-    $('.jm-pesan', e).innerHTML = iq
-      ? `Menuju iqamah <b>${namaWaktu(f.n, f.h)}</b>`
-      : f.j == 'salat'
-        ? 'Luruskan dan rapatkan saf'
-        : f.j == 'khutbah'
-          ? 'Khutbah Jumat, mohon tenang'
-          : `${namaWaktu(n.n, n.h)} <b>${sisa(n.t - t, true)}</b> lagi`;
-    $('ol', e).innerHTML = H.WAKTU.map((q) => {
-      const aktif = iq || gelap ? q == f.n : q == n.n && n.h == z.hari;
-      return `<li class="${aktif ? 'kini' : ''}"><span>${namaWaktu(q, z.hari)}</span><b>${pukul(w[q])}</b></li>`;
-    }).join('');
+      gelap = f.j == 'salat' || f.j == 'khutbah',
+      // hanya menulis bagian yang berubah, supaya TV tidak menggambar ulang seluruh layar tiap detik
+      isi = (q, x) => {
+        const o = $(q, e);
+        if (o._x !== x) ((o._x = x), (o.innerHTML = x));
+      };
+    isi('.jm-angka b', iq ? sisa(f.sisa, true).replace(':', '<i>:</i>') : jam);
+    isi('.jm-angka small', iq ? '' : H.dua(z.s));
+    isi('.jm-atas p', `${iq ? `${H.dua(z.j)}.${H.dua(z.n)}  /  ` : ''}${tulisT(z.hari)}  /  ${tulisH(hijriKini(t))}`);
+    isi(
+      '.jm-pesan',
+      iq
+        ? `Menuju iqamah <b>${namaWaktu(f.n, f.h)}</b>`
+        : f.j == 'salat'
+          ? 'Luruskan dan rapatkan saf'
+          : f.j == 'khutbah'
+            ? 'Khutbah Jumat, mohon tenang'
+            : `${namaWaktu(n.n, n.h)} <b>${sisa(n.t - t, true)}</b> lagi`,
+    );
+    isi(
+      'ol',
+      H.WAKTU.map((q) => {
+        const aktif = iq || gelap ? q == f.n : q == n.n && n.h == z.hari;
+        return `<li class="${aktif ? 'kini' : ''}"><span>${namaWaktu(q, z.hari)}</span><b>${pukul(w[q])}</b></li>`;
+      }).join(''),
+    );
     if (!gelap) this.info();
     else $('.jm-info', e).textContent = 'Mohon HP disenyapkan';
     // geser beberapa piksel tiap menit supaya layarnya tidak berbekas
     const m = Math.floor(t / 6e4);
+    if (m === this.m) return;
+    this.m = m;
+    if (Tv.on) Tv.latar(t);
     e.style.setProperty('--gx', [0, 5, 9, 5, 0, -5, -9, -5][m % 8] + 'px');
     e.style.setProperty('--gy', [0, 4, 0, -4][m % 4] + 'px');
   },
@@ -188,15 +204,41 @@ const Tv = {
       Depan.lukis();
     } catch {}
   },
+  /** Chip TV kecil: langit hidup dan halaman lain dimatikan, diganti satu gambar yang sudah jadi. */
+  ringankan() {
+    document.documentElement.classList.add('tv');
+    document.documentElement.dataset.langit = 'malam';
+    const diam = () => {};
+    for (const n of ['lukis', 'detik', 'tombol']) Depan[n] = diam;
+    Pandang.susun = Pandang.tampil = Pelita.lukis = diam;
+    Lanjut.lukis = async () => {};
+  },
+  latar(t) {
+    const k = S.kota,
+      a = H.matahari(t, k.la, k.lo).alt,
+      w = jadwal(H.diZona(t, k.tz).hari),
+      pagi = t < (w.terbit + w.magrib) / 2,
+      n = a < -14 ? 'isya' : a > 28 ? 'siang' : pagi ? (a < -5 ? 'fajar' : a < 3 ? 'subuh' : 'pagi') : a < -5 ? 'senja' : a < 3 ? 'magrib' : 'sore';
+    if (n === this.adegan) return;
+    this.adegan = n;
+    // diganti setelah gambarnya siap, supaya tidak sempat kosong
+    const g = new Image(),
+      pakai = () => this.adegan == n && ($('#jam').style.backgroundImage = `url(${g.src})`);
+    g.onload = () => (g.decode ? g.decode().then(pakai, pakai) : pakai());
+    g.src = `img/tv/${n}.webp`;
+  },
   async mulai() {
     if (!this.on) return;
-    document.documentElement.classList.add('tv');
-    segarkan();
     await Surau.buka();
     this.cocokkan();
     setInterval(() => this.cocokkan(), 216e5);
     this.suara();
     if (!S.pilihKota) this.atur();
+    // semua gambar disimpan sekali, supaya tetap ada saat Wi-Fi mati
+    setTimeout(
+      () => ['isya', 'fajar', 'subuh', 'pagi', 'siang', 'sore', 'magrib', 'senja'].forEach((n) => fetch(`img/tv/${n}.webp`).catch(() => {})),
+      15000,
+    );
   },
   /** Peramban baru mengizinkan suara setelah satu tombol ditekan. */
   suara() {

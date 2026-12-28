@@ -120,8 +120,8 @@ const segarkan = () => {
   };
   $$('[data-lain]').forEach((a) => (a.onclick = lain));
   H.muatHijri(await Data.ambil('hijri'));
-  if (Tv.on) Tv.terapkan();
-  if (!Langit.mulai($('#langit'))) document.documentElement.classList.add('tanpa-langit');
+  if (Tv.on) (Tv.ringankan(), Tv.terapkan());
+  else if (!Langit.mulai($('#langit'))) document.documentElement.classList.add('tanpa-langit');
   Depan.mulai();
   Pandang.susun();
   Depan.lukis();
