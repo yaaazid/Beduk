@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <title>Beduk</title>
+    <meta
+      name="description"
+      content="Jadwal salat, azan, kalender hijriah, kiblat, Quran, doa, tasbih, catatan ibadah, dan zakat. Bisa dipakai tanpa internet."
+    />
+    <meta name="theme-color" content="#0e1b26" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="img/ikon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="img/ikon-192.png" />
+    <link rel="preload" href="font/reem.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="css/gaya.css" />
+  </head>
+  <body>
+    <div id="dunia" aria-hidden="true">
+      <canvas id="langit"></canvas>
+      <div id="surau"></div>
+      <canvas id="kunang"></canvas>
+    </div>
+    <header id="atas">
+      <a href="#waktu" id="merk">beduk</a>
+      <nav id="menu" aria-label="Halaman"></nav>
+      <button id="kota" type="button"></button>
+      <button id="atur" type="button" aria-label="Pengaturan azan dan jadwal"></button>
+    </header>
+    <main id="utama">
+      <section id="depan">
+        <div id="kata">
+          <p id="tgl"></p>
+          <h1 id="nama"></h1>
+          <p id="mundur" role="timer"></p>
+          <div class="aksi">
+            <button class="tbl isi" id="alarm" type="button"></button>
+            <button class="tbl" id="jamsurau" type="button">Mode jam surau</button>
+          </div>
+        </div>
+        <button id="tabuh" type="button" aria-label="Tabuh beduknya"><i></i><i></i></button>
+        <div id="papan">
+          <div id="hari">
+            <div id="rel" role="slider" tabindex="0" aria-label="Geser jam untuk melihat langitnya" aria-valuemin="0" aria-valuemax="1439">
+              <i id="terang"></i><b id="gagang"></b>
+            </div>
+            <button id="kini" type="button" hidden>Kembali ke sekarang</button>
+          </div>
+          <ol id="lima"></ol>
+        </div>
+      </section>
+      <section id="lanjut"></section>
+    </main>
+    <div id="hal" hidden></div>
+    <nav id="dok" aria-label="Menu utama"></nav>
+    <dialog id="dlg"></dialog>
+    <div id="azan" hidden></div>
+    <div id="jam" hidden></div>
+    <div id="kabar" role="status" aria-live="polite"></div>
+    <noscript>Beduk butuh JavaScript untuk menghitung jadwal salat.</noscript>
+    <script src="lib/adhan.js"></script>
+    <script src="js/hitung.js"></script>
+    <script src="js/langit.js"></script>
+    <script src="js/bunyi.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/halaman.js"></script>
+    <script src="js/mulai.js"></script>
+  </body>
+</html>

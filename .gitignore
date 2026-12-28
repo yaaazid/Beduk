@@ -1,0 +1,10 @@
+node_modules/
+alat/unduh/
+alat/seni/m/
+alat/seni/t/
+alat/seni/*.png
+alat/seni/*.log
+alat/seni/log_*
+alat/seni/selesai.txt
+alat/seni/__pycache__/
+alat/suara/

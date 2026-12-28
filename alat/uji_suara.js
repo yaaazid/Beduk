@@ -1,0 +1,6 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required','--use-angle=swiftshader','--enable-unsafe-swiftshader']});const p=await b.newPage({viewport:{width:390,height:844}}),e=[];p.on('pageerror',x=>e.push(x.message));await p.goto('http://localhost:8250/');await p.waitForSelector('.siap',{state:'attached'});
+await p.evaluate(()=>navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready));await p.waitForTimeout(2500);await p.reload();await p.waitForSelector('.siap',{state:'attached'});await p.context().setOffline(true);
+await p.evaluate(()=>{const P=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){window.A=this;return P.call(this)};Azan.buka({n:'subuh',t:kini(),h:hariIni(),suara:'azan'})});
+await p.waitForFunction(()=>window.A&&A.currentTime>0.3,{timeout:20000});const d=await p.evaluate(()=>A.duration);console.log('azan Subuh jalan, panjang',d.toFixed(0),'detik');
+for(const t of [1,50,75,121,150]){await p.evaluate(t=>A.currentTime=t,t);await p.waitForTimeout(900);console.log(t+'s ->',await p.textContent('#azan li.kini small'))}
+await p.screenshot({path:'/home/user/berita/r/azan.png'});await p.click('[data-stop]');console.log('berhenti',await p.evaluate(()=>A.paused),e.join()||'bersih');await b.close()})()

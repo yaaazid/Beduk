@@ -1,0 +1,12 @@
+{
+  "name": "Beduk, jadwal salat dan azan", "short_name": "Beduk", "lang": "id", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#0e1b26", "theme_color": "#0e1b26",
+  "description": "Jadwal salat, azan, kalender hijriah, kiblat, Quran, doa, tasbih, catatan ibadah, dan zakat.",
+  "icons": [
+    { "src": "img/ikon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "img/ikon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Kiblat", "url": "./#kiblat" }, { "name": "Quran", "url": "./#quran" }, { "name": "Tasbih", "url": "./#tasbih" }
+  ]
+}
