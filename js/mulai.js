@@ -1,28 +1,45 @@
 /* Perpindahan halaman dan pemasangan awal. */
 const DOK = [
     ['waktu', 'Waktu'],
-    ['kalender', 'Kalender'],
-    ['kiblat', 'Kiblat'],
+    ['ibadah', 'Ibadah'],
     ['quran', 'Quran'],
+    ['kalender', 'Kalender'],
     ['lain', 'Lainnya'],
   ],
   MENU = [
     ['waktu', 'Waktu'],
+    ['ibadah', 'Ibadahku'],
+    ['quran', 'Quran'],
     ['kalender', 'Kalender'],
     ['kiblat', 'Kiblat'],
-    ['quran', 'Quran'],
-    ['doa', 'Doa'],
-    ['tasbih', 'Tasbih'],
-    ['catatan', 'Catatan'],
-    ['zakat', 'Zakat'],
+    ['panduan', 'Panduan'],
+    ['lain', 'Lainnya'],
   ],
   LAIN = [
-    ['doa', 'Doa dan dzikir'],
-    ['tasbih', 'Tasbih'],
-    ['catatan', 'Catatan ibadah'],
-    ['zakat', 'Zakat'],
-    ['jadwal', 'Jadwal sebulan'],
-  ];
+    [
+      'Ibadah harian',
+      [
+        ['doa', 'Doa dan dzikir'],
+        ['tasbih', 'Tasbih'],
+        ['puasa', 'Puasa'],
+        ['rakaat', 'Penghitung rakaat'],
+        ['kiblat', 'Kiblat'],
+        ['jadwal', 'Jadwal sebulan'],
+      ],
+    ],
+    [
+      'Belajar',
+      [
+        ['panduan', 'Panduan salat'],
+        ['hafalan', 'Hafalan'],
+        ['hadis', 'Hadis Arbain'],
+        ['rasa', 'Lagi merasa apa?'],
+        ['hijaiyah', 'Hijaiyah anak'],
+        ['zakat', 'Zakat'],
+      ],
+    ],
+  ],
+  DALAM = LAIN.flatMap((g) => g[1].map((x) => x[0]));
 let lepas = null,
   titikKetuk = [0.5, 0.9];
 addEventListener('pointerdown', (e) => (titikKetuk = [e.clientX / innerWidth, e.clientY / innerHeight]), true);
@@ -34,7 +51,10 @@ const buka = async () => {
   const no = (buka.ke = (buka.ke || 0) + 1);
   if (lepas) (lepas(), (lepas = null));
   $$('#menu a,#dok a').forEach((a) =>
-    a.toggleAttribute('aria-current', a.hash == '#' + n || (a.dataset.lain !== undefined && LAIN.some((x) => x[0] == n))),
+    a.toggleAttribute(
+      'aria-current',
+      a.hash == '#' + n || (a.dataset.lain !== undefined && DALAM.includes(n) && !(a.closest('#menu') ? MENU : DOK).some((x) => x[0] == n)),
+    ),
   );
   document.title = h ? `${h.judul} | Beduk` : 'Beduk';
   if (!h) {
@@ -83,20 +103,21 @@ const segarkan = () => {
   location.hash.length > 1 && location.hash != '#waktu' ? buka() : Lanjut.lukis();
 };
 (async () => {
-  $('#menu').innerHTML = MENU.map(([a, n]) => `<a href="#${a}">${n}</a>`).join('');
+  $('#menu').innerHTML = MENU.map(([a, n]) => (a == 'lain' ? `<a href="#" data-lain>${n}</a>` : `<a href="#${a}">${n}</a>`)).join('');
   $('#dok').innerHTML = DOK.map(([a, n]) =>
     a == 'lain' ? `<a href="#" data-lain>${ik(a)}<span>${n}</span></a>` : `<a href="#${a}">${ik(a)}<span>${n}</span></a>`,
   ).join('');
-  $('[data-lain]').onclick = (e) => {
+  const lain = (e) => {
     e.preventDefault();
     const d = Dialog.buka(
-      `<h2>Lainnya</h2><div class="lain">${LAIN.map(([a, n]) => `<a href="#${a}">${ik(a)}${n}</a>`).join('')}<button type="button" data-surau>${ik('waktu')}Mode jam surau</button><button type="button" data-atur>${ik('bel')}Azan dan jadwal</button></div>`,
-      'bawah',
+      `<h2>Lainnya</h2>${LAIN.map(([g, L]) => `<h3>${g}</h3><div class="lain">${L.map(([a, n]) => `<a href="#${a}">${ik(a)}${n}</a>`).join('')}</div>`).join('')}<h3>Alat</h3><div class="lain"><button type="button" data-surau>${ik('waktu')}Mode jam surau</button><button type="button" data-atur>${ik('bel')}Azan dan jadwal</button></div>`,
+      'bawah lebar',
     );
     $$('a', d).forEach((a) => (a.onclick = () => d.close()));
     $('[data-surau]', d).onclick = () => (d.close(), Surau.buka());
     $('[data-atur]', d).onclick = () => Dialog.atur();
   };
+  $$('[data-lain]').forEach((a) => (a.onclick = lain));
   H.muatHijri(await Data.ambil('hijri'));
   if (!Langit.mulai($('#langit'))) document.documentElement.classList.add('tanpa-langit');
   Depan.mulai();
@@ -117,7 +138,7 @@ const segarkan = () => {
     'scroll',
     () => (
       (document.documentElement.dataset.gulir = +(scrollY > $('#depan').offsetHeight - 160)),
-      ($('#surau').style.marginTop = -Math.min(innerHeight, scrollY) * 0.35 + 'px')
+      ($('#surau').style.marginTop = $('#halaman').style.marginTop = -Math.min(innerHeight, scrollY) * 0.35 + 'px')
     ),
     { passive: true },
   );

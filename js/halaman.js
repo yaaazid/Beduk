@@ -7,6 +7,7 @@ const Catat = {
     const c = { ...S.catat, [h]: { ...this.hari(h), [k]: v } };
     if (!v) delete c[h][k];
     simpan({ catat: c });
+    if (h == hariIni()) Pelita.lukis();
   },
   jumlah(h) {
     return ['subuh', 'zuhur', 'asar', 'magrib', 'isya'].filter((n) => this.hari(h)[n]).length;
@@ -14,11 +15,13 @@ const Catat = {
   runtun() {
     let h = hariIni(),
       n = 0;
-    if (this.jumlah(h) < 5) h--;
-    while (this.jumlah(h) == 5) (n++, h--);
+    if (this.jumlah(h) < 5 && !this.hari(h).uzur) h--;
+    // hari uzur dilewati, tidak memutus runtun
+    while (this.jumlah(h) == 5 || this.hari(h).uzur) (this.jumlah(h) == 5 && n++, h--);
     return n;
   },
 };
+const Dibaca = new Set();
 const LIMA = ['subuh', 'zuhur', 'asar', 'magrib', 'isya'];
 const AR = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
 /** Hari besar berikutnya mulai besok. */
@@ -76,17 +79,47 @@ const Lanjut = {
         <div class="lima" role="group" aria-label="Catatan salat hari ini">${LIMA.map((n) => `<button type="button" data-c="${n}" aria-pressed="${!!c[n]}"><i></i>${namaWaktu(n, h)}</button>`).join('')}</div></div>
       <div class="l-raya">${nd.map((x) => `<a href="#kalender"><b>${angka(x.h - h)}</b><span>hari lagi<strong>${x.raya}</strong>${tulisT(x.h, false)}</span></a>`).join('')}</div>
       <a class="l-dzikir" href="#doa"><h3>${wkt[1]}</h3><p>${wkt[2]}</p></a>
+      ${
+        H.dariHari(h).w == 5
+          ? `<div class="l-jumat"><h3>Hari Jumat</h3>${[
+              ['mandi', 'Mandi dan wewangian'],
+              ['kahfi', 'Baca Al-Kahfi'],
+              ['selawat', 'Perbanyak selawat'],
+              ['jumat', 'Datang lebih awal'],
+            ]
+              .map(([q, n]) => `<button type="button" data-j="${q}" aria-pressed="${!!c[q]}"><i></i>${n}</button>`)
+              .join('')}<a class="tbl" href="#quran-18">Buka Al-Kahfi</a></div>`
+          : ''
+      }
+      <div class="l-rasa"><h3>Lagi merasa apa?</h3><div class="rasa-p">${Object.entries(RASA)
+        .slice(0, 8)
+        .map(([q, x]) => `<a href="#rasa-${q}">${x[0]}</a>`)
+        .join('')}</div></div>
       <figure class="l-ayat"></figure>
+      <div class="l-hadis"></div>
       <div class="l-pintas">${[
-        ['jadwal', 'Jadwal sebulan'],
+        ['puasa', 'Puasa dan sahur'],
+        ['panduan', 'Panduan salat'],
+        ['hafalan', 'Hafalan'],
+        ['rakaat', 'Penghitung rakaat'],
         ['tasbih', 'Tasbih'],
-        ['catatan', 'Catatan ibadah'],
+        ['hijaiyah', 'Hijaiyah anak'],
+        ['jadwal', 'Jadwal sebulan'],
         ['zakat', 'Hitung zakat'],
       ]
         .map(([a, n]) => `<a href="#${a}">${ik(a)}${n}</a>`)
         .join('')}</div>
       <footer><p>Beduk menghitung semua jadwal langsung di perangkatmu. Selisih satu atau dua menit dengan masjid sekitar itu wajar, dan awal Ramadan serta hari raya tetap mengikuti sidang isbat.</p><p><a href="https://github.com/fitrahive/dua-dhikr">Teks doa</a>, <a href="https://the-quran-project.github.io">murottal</a>, <a href="https://archive.org/details/adhan.recordings.from.doha.qatar">azan Doha</a>, <a href="https://archive.org/details/AzanZhurMasjidKlcc">azan KLCC</a>, <a href="https://www.geonames.org">nama kota</a>, <a href="https://polyhaven.com">tekstur dan tanaman 3D</a> dari sumber terbuka.</p></footer>`;
     $('.l-dzikir').onclick = () => (Hal.doaTab = wkt[0]);
+    $$('[data-j]').forEach((e) => (e.onclick = () => (Catat.set(h, e.dataset.j, c[e.dataset.j] ? 0 : 1), this.lukis())));
+    Data.ambil('hadis')
+      .then((D) => {
+        const i = h % 42,
+          e = $('.l-hadis');
+        if (e)
+          e.innerHTML = `<h3>${aman(D[i][0])}</h3><p>${aman(D[i][2].length > 330 ? D[i][2].slice(0, 320).replace(/ \S*$/, '') + '…' : D[i][2])}</p><a href="#hadis-${i + 1}">Hadis Arbain ke-${i + 1}</a>`;
+      })
+      .catch(() => {});
     $$('[data-c]').forEach((e) => (e.onclick = () => (Catat.set(h, e.dataset.c, c[e.dataset.c] ? 0 : 1), getar(12), this.lukis())));
     try {
       const [s, a] = AYAT[h % AYAT.length],
@@ -233,7 +266,7 @@ const Hal = {
       return `<div class="kib"><div class="piringan"><svg viewBox="0 0 400 400" role="img" aria-label="Kompas, kiblat ${angka(q.az, 1)} derajat dari utara"><circle cx="200" cy="200" r="192" class="p1"/><circle cx="200" cy="200" r="150" class="p2"/><g id="mawar">${garis}${['U', 'T', 'S', 'B'].map((x, i) => `<text x="200" y="72" transform="rotate(${i * 90} 200 200)" class="${i ? '' : 'u'}">${x}</text>`).join('')}${Array.from({ length: 8 }, (_, i) => `<path d="M200 200L${i % 2 ? '187 176L200 112L213 176' : '180 168L200 88L220 168'}Z" transform="rotate(${i * 45} 200 200)" class="bt${i % 2}"/>`).join('')}<g transform="rotate(${q.az} 200 200)" class="arah"><path d="M200 200V52"/><g transform="translate(200 38)"><path d="M-15-13H15V15H-15Z"/><path d="M-15-5H15" class="emas"/><path d="M3 15V4H10V15" class="emas"/></g></g></g><path d="M200 2l9 17h-18Z" class="jarum"/><circle cx="200" cy="200" r="9" class="pusat"/></svg></div>
       <div class="kib-t"><p class="besar">${angka(q.az, 1)}°</p><h2>${mata}, dihitung dari utara</h2><p id="arahkan">Ka’bah berjarak ${angka(q.km)} km dari ${aman(S.kota.n)}.</p><button class="tbl isi" type="button" id="kompas">Nyalakan kompas</button>
       ${r.length ? `<section><h3>Tanpa kompas, pakai matahari</h3>${r.map((x) => `<p>${bs ? 'Besok p' : 'P'}ukul <b>${pukul(x.t)}</b>, ${x.balik ? 'bayangan benda tegak lurus menunjuk ke kiblat.' : 'matahari tepat berada di arah kiblat.'}</p>`).join('')}</section>` : ''}
-      <section><h3>Matahari tepat di atas Ka’bah</h3><p>Dua kali setahun, sekitar 28 Mei pukul ${H.jam(Date.UTC(2027, 4, 28, 9, 18), S.kota.tz)} dan 16 Juli pukul ${H.jam(Date.UTC(2027, 6, 16, 9, 27), S.kota.tz)} ${ZONA[S.kota.tz] || 'waktu setempat'}. Kalau mataharinya terlihat dari tempatmu, arahnya pasti kiblat.</p></section></div></div>`;
+      <section><h3>Matahari tepat di atas Ka’bah</h3><p>Dua kali setahun, sekitar 28 Mei pukul ${H.jam(Date.UTC(2027, 4, 28, 9, 18), S.kota.tz)} dan 16 Juli pukul ${H.jam(Date.UTC(2027, 6, 16, 9, 27), S.kota.tz)} ${ZONA[S.kota.tz] || 'waktu setempat'}. Kalau mataharinya terlihat dari tempatmu, arahnya pasti kiblat.</p></section><section><h3>Masjid terdekat</h3><p>Dibuka di Google Maps, di sekitar ${aman(S.kota.n)}.</p><a class="tbl" target="_blank" rel="noopener" href="https://www.google.com/maps/search/masjid/@${S.kota.la},${S.kota.lo},15z">Cari masjid</a></section></div></div>`;
     },
     pasang(e) {
       const q = H.kiblat(S.kota.la, S.kota.lo).az,
@@ -278,7 +311,7 @@ const Hal = {
     html(p) {
       return p[0]
         ? '<div class="baca"><p class="tunggu">Membuka surah</p></div>'
-        : `<div class="qur"><div class="cari"><input type="search" placeholder="Cari surah atau arti, misalnya sabar" aria-label="Cari di Quran"></div><div class="terakhir"></div><ol class="surah"></ol></div>`;
+        : `<div class="qur"><div class="cari"><input type="search" placeholder="Cari surah atau arti, misalnya sabar" aria-label="Cari di Quran"></div><div class="khatam"></div><div class="terakhir"></div><ol class="surah"></ol></div>`;
     },
     async pasang(e, p) {
       let N;
@@ -292,6 +325,7 @@ const Hal = {
       const u = $('.surah', e),
         i = $('input', e),
         b = S.baca;
+      Khatam.kartu($('.khatam', e));
       $('.terakhir', e).innerHTML =
         (b ? `<a href="#quran-${b[0]}-${b[1]}"><span>Lanjutkan</span><b>${N[b[0] - 1][0]} ayat ${b[1]}</b></a>` : '') +
         S.tanda.map(([s, a]) => `<a href="#quran-${s}-${a}"><span>Ditandai</span><b>${N[s - 1][0]} ayat ${a}</b></a>`).join('');
@@ -345,8 +379,8 @@ const Hal = {
           .map(([k, v]) => `<option value="${k}" ${S.qari == k ? 'selected' : ''}>${v}</option>`)
           .join(
             '',
-          )}</select></label><label>Ukuran<input type="range" min="22" max="48" value="${S.arab}" data-u></label><label class="cek"><input type="checkbox" ${S.latin ? 'checked' : ''} data-l>Latin</label></div>
-        ${s != 1 && s != 9 ? '<p class="basmalah" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>' : ''}<ol class="ayat">${d.map((a, i) => `<li id="a${i + 1}"><p lang="ar" dir="rtl">${a[0]} <span>${AR(i + 1)}</span></p><p class="latin">${aman(a[2])}</p><p>${aman(a[1])}</p><div><button type="button" data-a="${i + 1}" aria-label="Dengarkan ayat ${i + 1}">${ik('putar')}</button><button type="button" data-t="${i + 1}" aria-pressed="${S.tanda.some((q) => q[0] == s && q[1] == i + 1)}" aria-label="Tandai ayat ${i + 1}">${ik('tanda')}</button></div></li>`).join('')}</ol><div class="b-pindah">${s > 1 ? `<a class="tbl" href="#quran-${s - 1}">${N[s - 2][0]}</a>` : ''}${s < 114 ? `<a class="tbl isi" href="#quran-${s + 1}">${N[s][0]}</a>` : ''}</div>`;
+          )}</select></label><label>Ukuran<input type="range" min="22" max="48" value="${S.arab}" data-u></label><label>Berhenti sendiri<select data-tidur><option value="0">Tidak</option>${[15, 30, 60].map((v) => `<option value="${v}" ${Murottal.tidur == v ? 'selected' : ''}>${v} menit</option>`).join('')}</select></label><label class="cek"><input type="checkbox" ${S.latin ? 'checked' : ''} data-l>Latin</label></div>
+        ${s != 1 && s != 9 ? '<p class="basmalah" lang="ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</p>' : ''}<ol class="ayat">${d.map((a, i) => `<li id="a${i + 1}"><p lang="ar" dir="rtl">${a[0]} <span>${AR(i + 1)}</span></p><p class="latin">${aman(a[2])}</p><p>${aman(a[1])}</p><div><button type="button" data-a="${i + 1}" aria-label="Dengarkan ayat ${i + 1}">${ik('putar')}</button><button type="button" data-t="${i + 1}" aria-pressed="${S.tanda.some((q) => q[0] == s && q[1] == i + 1)}" aria-label="Tandai ayat ${i + 1}">${ik('tanda')}</button><button type="button" data-k="${i + 1}" aria-label="Bagikan ayat ${i + 1}">${ik('bagi')}</button></div></li>`).join('')}</ol><div class="b-pindah">${s > 1 ? `<a class="tbl" href="#quran-${s - 1}">${N[s - 2][0]}</a>` : ''}${s < 114 ? `<a class="tbl isi" href="#quran-${s + 1}">${N[s][0]}</a>` : ''}</div>`;
       const gaya = () => (w.style.setProperty('--arab', S.arab + 'px'), w.classList.toggle('berlatin', S.latin));
       gaya();
       $('[data-u]', w).oninput = (v) => (simpan({ arab: +v.target.value }), gaya());
@@ -362,12 +396,14 @@ const Hal = {
           if (r && (r.bottom > innerHeight - 90 || r.top < 90)) l.scrollIntoView({ behavior: 'smooth', block: 'center' });
         };
       M.saat = tanda;
+      $('[data-tidur]', w).onchange = (v) => M.tidurkan(+v.target.value);
       $('[data-q]', w).onchange = (v) => (simpan({ qari: +v.target.value }), M.main && M.putar(s, M.a || 1, d.length));
       tb.onclick = () => (M.s == s && M.main ? M.jeda() : M.putar(s, M.s == s && M.a ? M.a : 1, d.length));
       w.onclick = (v) => {
-        const b = v.target.closest('[data-a],[data-t]');
+        const b = v.target.closest('[data-a],[data-t],[data-k]');
         if (!b) return;
         if (b.dataset.a) return M.putar(s, +b.dataset.a, d.length);
+        if (b.dataset.k) return Kartu.buka(d[b.dataset.k - 1][0], d[b.dataset.k - 1][1], `${x[0]} ayat ${b.dataset.k}`);
         const a = +b.dataset.t,
           ada = S.tanda.some((q) => q[0] == s && q[1] == a);
         simpan({ tanda: ada ? S.tanda.filter((q) => q[0] != s || q[1] != a) : [[s, a], ...S.tanda].slice(0, 12) });
@@ -375,12 +411,27 @@ const Hal = {
         kabar(ada ? 'Tanda dilepas' : `${x[0]} ayat ${a} ditandai`);
       };
       if (ay) requestAnimationFrame(() => $('#a' + ay, w)?.scrollIntoView({ block: 'center' }));
-      const io = new IntersectionObserver((r) => r.forEach((q) => q.isIntersecting && simpan({ baca: [s, +q.target.id.slice(1)] })), {
-        rootMargin: '-45% 0px -45% 0px',
-      });
+      // ayat dihitung terbaca kalau berada di tengah layar paling sedikit dua detik
+      let tunggu;
+      const terbaca = (n) => {
+        clearTimeout(tunggu);
+        tunggu = setTimeout(() => {
+          const h = hariIni(),
+            k = `${h}:${s}:${n}`;
+          if (Dibaca.has(k)) return;
+          Dibaca.add(k);
+          Catat.set(h, 'ayat', (Catat.hari(h).ayat || 0) + 1);
+        }, 2000);
+      };
+      const io = new IntersectionObserver(
+        (r) => r.forEach((q) => q.isIntersecting && (simpan({ baca: [s, +q.target.id.slice(1)] }), terbaca(q.target.id.slice(1)))),
+        {
+          rootMargin: '-45% 0px -45% 0px',
+        },
+      );
       $$('.ayat>li', w).forEach((l) => io.observe(l));
       tanda();
-      return () => (io.disconnect(), (M.saat = () => {}));
+      return () => (io.disconnect(), clearTimeout(tunggu), (M.saat = () => {}));
     },
   },
 
@@ -444,6 +495,7 @@ const Hal = {
                   const d = L[k + 1]?.closest('details');
                   if (d) setTimeout(() => d.scrollIntoView({ behavior: 'smooth', block: 'start' }), 260);
                   else kabar('Alhamdulillah, semuanya selesai');
+                  if (t != 'salat' && $$('.hitung', w).every((q) => q.dataset.n == 0)) Catat.set(hariIni(), t, 1);
                 }
               }),
           );
@@ -587,12 +639,14 @@ const Hal = {
             // subhanallah, alhamdulillah, allahuakbar berurutan
             tulis();
             simpan({ tasbih: T });
+            Catat.set(hr, 'zikir', T.hari);
             const p = T.p;
             setTimeout(() => T.p == p && T.n == 33 && ((T = { ...T, p: p + 1, n: 0 }), simpan({ tasbih: T }), (gambar.sudah = 0), tulis()), 700);
             return;
           }
           kabar(`${z[2]} kali, selesai`);
         } else getar(12);
+        Catat.set(hr, 'zikir', T.hari);
         simpan({ tasbih: T });
         tulis();
         b.classList.remove('kena');
@@ -646,9 +700,24 @@ const Hal = {
         if ('ekspor' in b.dataset) {
           const a = document.createElement('a');
           a.href = URL.createObjectURL(
-            new Blob([JSON.stringify({ beduk: 1, catat: S.catat, hutang: S.hutang, tasbih: S.tasbih, tanda: S.tanda })], {
-              type: 'application/json',
-            }),
+            new Blob(
+              [
+                JSON.stringify({
+                  beduk: 1,
+                  catat: S.catat,
+                  hutang: S.hutang,
+                  tasbih: S.tasbih,
+                  tanda: S.tanda,
+                  target: S.target,
+                  khatam: S.khatam,
+                  hafal: S.hafal,
+                  renungan: S.renungan,
+                }),
+              ],
+              {
+                type: 'application/json',
+              },
+            ),
           );
           a.download = 'cadangan-beduk.json';
           a.click();
@@ -662,7 +731,22 @@ const Hal = {
             c = {};
           if (d.beduk != 1) throw 0;
           for (const [h, x] of Object.entries(d.catat || {}))
-            if (/^\d{4,6}$/.test(h)) c[h] = Object.fromEntries(Object.entries(x).filter(([k, n]) => /^[a-z]+$/.test(k) && [1, 2].includes(n)));
+            if (/^\d{4,6}$/.test(h))
+              c[h] = Object.fromEntries(Object.entries(x).filter(([k, n]) => /^[a-z]+$/.test(k) && Number.isInteger(n) && n > 0 && n < 1e5));
+          const hf = Object.fromEntries(
+              Object.entries(d.hafal || {}).filter(([k, x]) => /^\d{1,3}-\d{1,3}$/.test(k) && Number.isInteger(x?.l) && Number.isInteger(x?.t)),
+            ),
+            rn = Object.fromEntries(
+              Object.entries(d.renungan || {})
+                .filter(([k, x]) => /^\d{4,6}$/.test(k) && Array.isArray(x))
+                .map(([k, x]) => [k, x.slice(0, 3).map((q) => String(q).slice(0, 600))]),
+            );
+          simpan({
+            hafal: { ...S.hafal, ...hf },
+            renungan: { ...S.renungan, ...rn },
+            ...(Array.isArray(d.target) ? { target: d.target.filter((k) => TARGET[k]) } : {}),
+            ...(Number.isInteger(d.khatam?.hal) && Number.isInteger(d.khatam?.sampai) ? { khatam: d.khatam } : {}),
+          });
           simpan({ catat: { ...S.catat, ...c }, hutang: Math.max(0, +d.hutang || S.hutang) });
           lukis();
           kabar('Cadangan dipulihkan');
@@ -848,14 +932,42 @@ const Murottal = {
   main: false,
   saat: () => {},
   el: null,
-  putar(s, a, n) {
+  tidur: 0,
+  /** ulang: tiap ayat diputar berapa kali. awal: kalau diisi, rentangnya berputar terus dari ayat itu. */
+  putar(s, a, n, { ulang = 1, awal = 0, ke = 1 } = {}) {
     Object.assign(this, { s, a, n, main: true });
     const e = (this.el ||= new Audio());
     e.src = `https://the-quran-project.github.io/Quran-Audio/Data/${S.qari}/${s}_${a}.mp3`;
-    e.onended = () => (a < n ? this.putar(s, a + 1, n) : this.jeda(true));
+    e.onended = () => {
+      if (ke < ulang) return this.putar(s, a, n, { ulang, awal, ke: ke + 1 });
+      if (a < n) return this.putar(s, a + 1, n, { ulang, awal });
+      awal ? this.putar(s, awal, n, { ulang, awal }) : this.jeda(true);
+    };
     e.onerror = () => (this.jeda(), kabar('Murottal butuh internet'));
     e.play().catch(() => this.jeda());
+    if ('mediaSession' in navigator) {
+      Data.ambil('surah')
+        .then((N) => {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: `${N[s - 1][0]} ayat ${a}`,
+            artist: 'Beduk',
+            artwork: [{ src: 'img/ikon-512.png', sizes: '512x512', type: 'image/png' }],
+          });
+        })
+        .catch(() => {});
+      navigator.mediaSession.setActionHandler('pause', () => this.jeda());
+      navigator.mediaSession.setActionHandler('play', () => this.putar(s, this.a || a, n, { ulang, awal }));
+      navigator.mediaSession.setActionHandler('nexttrack', () => this.a < n && this.putar(s, this.a + 1, n, { ulang, awal }));
+      navigator.mediaSession.setActionHandler('previoustrack', () => this.a > 1 && this.putar(s, this.a - 1, n, { ulang, awal }));
+    }
     this.saat();
+  },
+  tidurkan(menit) {
+    this.tidur = menit;
+    clearTimeout(this.t);
+    if (!menit) return;
+    this.t = setTimeout(() => ((this.tidur = 0), this.jeda()), menit * 6e4);
+    kabar(`Murottal berhenti ${menit} menit lagi`);
   },
   jeda(habis) {
     this.main = false;

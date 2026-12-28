@@ -5,6 +5,11 @@ Jadwal salat dan azan dengan suasana surau kayu Nusantara. Langitnya mengikuti p
 ## Isinya
 
 - **Azan dan alarm.** Dibuka dengan tabuhan beduk, lalu tulisannya mengikuti kalimat yang dikumandangkan. Tiap waktu bisa memakai azan, beduk, ketukan, atau dimatikan. Ada juga imsak, duha, tahajud, dan pengingat lebih awal.
+- **Pelita ibadah.** Pilih target harian sendiri. Tiap target yang selesai menyalakan satu pelita di halaman surau. Hari uzur tidak memutus runtun.
+- **Khatam dan hafalan.** Pembagian halaman tiap hari, ayat yang diputar berulang, kata yang disamarkan, dan jadwal mengulang.
+- **Panduan salat** langkah demi langkah dengan peragaan, semua niat, wudu, salat jenazah, dan aturan safar.
+- **Puasa:** hitung mundur berbuka, alarm sahur untuk puasa sunah, hutang puasa, dan fidyah.
+- **Hadis Arbain**, ayat sesuai perasaan, renungan malam, penghitung rakaat, hijaiyah untuk anak, dan kartu ayat untuk dibagikan.
 - **Jadwal salat** untuk 1.900 lebih kota dan kecamatan di Indonesia serta 1.100 kota dunia, atau dari lokasimu.
 - **Kalender** Masehi, hijriah, dan pasaran Jawa, lengkap dengan hari besar, puasa sunah, dan libur nasional 2027.
 - **Kiblat** dengan kompas, atau dengan arah matahari kalau HP-nya tidak punya kompas.
@@ -42,12 +47,15 @@ Setiap mengubah berkas, naikkan `VERSI` di `sw.js` supaya pengguna lama mendapat
 | `js/langit.js` | Langit WebGL |
 | `js/app.js` | Layar depan, azan, jam surau, pengaturan |
 | `js/halaman.js` | Kalender, kiblat, Quran, doa, tasbih, catatan, zakat, jadwal |
+| `js/ibadah.js` | Target, khatam, hafalan, panduan, puasa, hadis, hijaiyah, kartu |
 | `alat/seni/surau.py` | Adegan surau untuk Blender |
 | `alat/` | Pembuat data, ikon, dan uji |
 
 ## Sumber
 
 - Doa dan dzikir: [fitrahive/dua-dhikr](https://github.com/fitrahive/dua-dhikr) (MIT) lewat `@guidelightid/doa`
+- Hadis Arbain: [abdanzamzam/arbain-id](https://github.com/abdanzamzam/arbain-id) (ISC)
+- Bacaan salat dicocokkan dengan kitab hadis dari [gadingnst/hadith-api](https://github.com/gadingnst/hadith-api) lewat `alat/panduan.py`
 - Asmaulhusna: [wnr-code/asmaul_husna](https://github.com/wnr-code/asmaul_husna) (MIT), latinnya disesuaikan
 - Murottal: [The Quran Project](https://the-quran-project.github.io)
 - Azan: [Doha, 2013 sampai 2014](https://archive.org/details/adhan.recordings.from.doha.qatar) dan [Masjid KLCC](https://archive.org/details/AzanZhurMasjidKlcc), dirilis pengunggahnya sebagai domain publik

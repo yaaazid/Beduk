@@ -1,5 +1,5 @@
 /* Menyimpan aplikasi supaya tetap terbuka tanpa internet. Naikkan VERSI setiap ada perubahan. */
-const VERSI = 'beduk-1';
+const VERSI = 'beduk-2';
 const INTI = [
   './',
   'css/gaya.css',
@@ -8,6 +8,7 @@ const INTI = [
   'js/bunyi.js',
   'js/app.js',
   'js/halaman.js',
+  'js/ibadah.js',
   'js/mulai.js',
   'lib/adhan.js',
   'font/reem.woff2',
@@ -22,6 +23,9 @@ const INTI = [
   'data/doa.json',
   'data/asma.json',
   'data/surah.json',
+  'data/hadis.json',
+  'data/panduan.json',
+  'data/halaman.json',
 ];
 self.addEventListener('install', (e) =>
   e.waitUntil(

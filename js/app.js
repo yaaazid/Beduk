@@ -5,6 +5,18 @@ const $ = (s, e = document) => e.querySelector(s),
   angka = (n, d = 0) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: d }),
   rupiah = (n) => 'Rp' + angka(Math.round(n));
 const IK = {
+  bagi: 'M12 4v11M8 8l4-4l4 4M5 13v7h14v-7',
+  ibadah:
+    'M12 3c3 4 5 6 5 9.500a5 5 0 0 1-10 0C7 9 9 7 12 3ZM12 11.500c1.200 1.400 1.700 2.200 1.700 3.200a1.700 1.700 0 0 1-3.400 0c0-1 .5-1.800 1.700-3.200M8 21h8',
+  panduan: 'M12 3.500a2 2 0 1 0 0 4a2 2 0 1 0 0-4M12 7.500V14M12 9.500l4 2.500M12 14l-4 6M12 14l4 6',
+  puasa: 'M15 4a8.500 8.500 0 1 0 5.500 12A7 7 0 1 1 15 4Z',
+  rakaat: 'M4 4h16v16H4ZM9 9l3-1.500V16M9.500 16h5',
+  hafalan: 'M12 4a5 5 0 0 0-5 5c-2 .5-3 2-3 4s1.500 4 4 4h1v3h6v-5c3-1 4-3.500 4-6a7 7 0 0 0-7-5ZM10 10h4M10 13h2',
+  hadis: 'M5 4h11l3 3v13H5ZM9 9h6M9 12.500h6M9 16h4',
+  rasa: 'M12 20c-5-3.500-8-6.500-8-10.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 8 2.500C20 13.500 17 16.500 12 20Z',
+  hijaiyah: 'M4 9c0 5 3 7 8 7s8-2 8-7M12 20h.01',
+  bintang: 'M12 3l2.600 5.700l6.200.7l-4.600 4.200l1.300 6.100L12 16.600l-5.500 3.100l1.300-6.100L3.200 9.400l6.200-.7Z',
+  gembok: 'M6 11h12v9H6ZM8.500 11V8a3.500 3.500 0 0 1 7 0v3',
   waktu: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3.500 2',
   kalender: 'M4 6h16v14H4ZM4 10.500h16M8 3v4M16 3v4M8 14.500h.01M12 14.500h.01M16 14.500h.01',
   kiblat: 'M12 2.500l3.200 9.500L12 21.500L8.800 12ZM8.800 12h6.400',
@@ -53,6 +65,16 @@ const BAWAAN = {
   arab: 30,
   latin: false,
   zakat: {},
+  target: ['lima', 'tilawah', 'pagi', 'petang', 'zikir', 'hadis', 'ortu'],
+  ayat: 10,
+  khatam: null,
+  hafal: {},
+  hafalan: null,
+  renungan: {},
+  sahur: {},
+  fidyah: [0, 0],
+  huruf: [],
+  qunut: true,
 };
 let S = (() => {
   try {
@@ -268,6 +290,25 @@ const Depan = {
     this.gagang(t);
     this.detik();
     Pandang.tampil(t);
+    Pelita.lukis();
+    this.larang();
+  },
+  /** Waktu yang tidak dianjurkan untuk salat sunah. */
+  larang() {
+    const t = kini(),
+      h = hariIni(),
+      w = jadwal(h),
+      e = $('#larang'),
+      x =
+        t >= w.terbit && t < w.terbit + 96e4
+          ? w.terbit + 96e4
+          : t >= w.zuhur - 9e5 && t < w.zuhur && H.dariHari(h).w != 5
+            ? w.zuhur
+            : t >= w.magrib - 9e5 && t < w.magrib
+              ? w.magrib
+              : 0;
+    e.hidden = !x;
+    if (x) e.textContent = `Tahan dulu salat sunahnya sampai ${pukul(x)}`;
   },
   tombol() {
     $('#alarm').innerHTML =
@@ -367,6 +408,7 @@ const daftarAlarm = (t) => {
       r.push({ id: n, n, t: w[n], h: h + d, suara: S.bunyi[n] });
       if (S.awal && H.WAKTU.includes(n)) r.push({ id: 'awal' + n, n, awal: true, t: w[n] - S.awal * 6e4, h: h + d });
     }
+    if (S.sahur[h + d]) r.push({ id: 'sahur', n: 'sahur', t: w.imsak - 18e5, h: h + d, suara: 'beduk' });
   }
   return r;
 };
@@ -387,7 +429,12 @@ const Azan = {
     const e = $('#azan'),
       nm = namaWaktu(x.n, x.h),
       salat = H.WAKTU.includes(x.n),
-      pesan = { imsak: 'Sebentar lagi masuk Subuh', duha: 'Waktu Duha sudah masuk', tahajud: 'Sepertiga malam terakhir' }[x.n];
+      pesan = {
+        imsak: 'Sebentar lagi masuk Subuh',
+        duha: 'Waktu Duha sudah masuk',
+        tahajud: 'Sepertiga malam terakhir',
+        sahur: 'Waktunya sahur. Imsak 30 menit lagi.',
+      }[x.n];
     Alarm.beri(salat ? `Waktu ${nm}` : nm, pesan || `Sudah masuk waktu ${nm} di ${S.kota.n}, ${pukul(x.t)}`);
     e.innerHTML = `<div class="gapura"><p>${aman(S.kota.n)}, ${pukul(x.t)}</p><h2>${salat ? 'Waktunya ' + nm : nm}</h2>${
       salat

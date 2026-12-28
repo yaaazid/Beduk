@@ -29,6 +29,7 @@ const Hitung = (() => {
     magrib: 'Magrib',
     isya: 'Isya',
     tahajud: 'Tahajud',
+    sahur: 'Sahur',
   };
   // tambah = kehati-hatian (ihtiyat) dalam menit
   const METODE = {
