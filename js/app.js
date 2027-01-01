@@ -244,29 +244,41 @@ const Kunang = {
         k: 0.5 + Math.random(),
         i,
       }));
-    let l = 0;
+    let l = 0,
+      kosong = true;
     const ukur = () => ((c.width = innerWidth), (c.height = innerHeight));
-    addEventListener('resize', ukur);
+    addEventListener('resize', () => innerWidth != c.width && ukur());
+    // satu titik cahaya digambar sekali, lalu ditempel berkali-kali
+    const s0 = document.createElement('canvas');
+    s0.width = s0.height = 48;
+    {
+      const y = s0.getContext('2d'),
+        q = y.createRadialGradient(24, 24, 0, 24, 24, 24);
+      q.addColorStop(0, 'rgba(240,255,170,1)');
+      q.addColorStop(0.18, 'rgba(210,240,110,.55)');
+      q.addColorStop(1, 'rgba(180,220,80,0)');
+      y.fillStyle = q;
+      y.fillRect(0, 0, 48, 48);
+    }
     ukur();
     const g = (t) => {
       requestAnimationFrame(g);
-      if (t - l < 33 || document.hidden || document.documentElement.dataset.tutup == '1') return;
+      const d = document.documentElement.dataset;
+      if (t - l < 40 || document.hidden || d.tutup == '1' || d.gulir == '1' || (this.malam < 0.02 && kosong)) return;
       l = t;
+      x.globalAlpha = 1;
       x.clearRect(0, 0, c.width, c.height);
-      if (this.malam < 0.02) return;
+      kosong = this.malam < 0.02; // siang hari kanvasnya dibiarkan kosong dan tidak disentuh lagi
+      if (kosong) return;
       for (const p of P) {
         const s = t / 1000,
           px = (p.x + 0.05 * Math.sin(s * 0.17 * p.k + p.a) + 0.02 * Math.sin(s * 0.6 + p.b)) * c.width,
           py = (p.y + 0.035 * Math.sin(s * 0.23 * p.k + p.b)) * c.height,
           n = Math.max(0, Math.sin(s * p.k * 0.9 + p.a * 3)) ** 2 * this.malam;
         if (n < 0.03) continue;
-        const r = 9 * p.k,
-          q = x.createRadialGradient(px, py, 0, px, py, r);
-        q.addColorStop(0, `rgba(240,255,170,${n})`);
-        q.addColorStop(0.18, `rgba(210,240,110,${n * 0.55})`);
-        q.addColorStop(1, 'rgba(180,220,80,0)');
-        x.fillStyle = q;
-        x.fillRect(px - r, py - r, r * 2, r * 2);
+        const r = 9 * p.k;
+        x.globalAlpha = n;
+        x.drawImage(s0, px - r, py - r, r * 2, r * 2);
       }
     };
     requestAnimationFrame(g);

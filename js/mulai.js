@@ -77,10 +77,13 @@ const buka = async () => {
   e.scrollTop = 0;
   if (baru && !tenang()) {
     const [x, y] = titikKetuk.map((q) => q * 100 + '%');
-    e.animate?.([{ clipPath: `circle(0% at ${x} ${y})` }, { clipPath: `circle(150% at ${x} ${y})` }], {
-      duration: 620,
-      easing: 'cubic-bezier(.3,.7,.2,1)',
-    })
+    // di layar sentuh cukup naik dan muncul: itu dijalankan kartu grafis, jadi tidak pernah tersendat
+    e.animate?.(
+      matchMedia('(pointer:coarse)').matches
+        ? [{ opacity: 0, transform: 'translateY(28px)' }, { opacity: 1, transform: 'none' }]
+        : [{ clipPath: `circle(0% at ${x} ${y})` }, { clipPath: `circle(150% at ${x} ${y})` }],
+      { duration: matchMedia('(pointer:coarse)').matches ? 300 : 560, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    )
       .finished.then(() => no == buka.ke && (document.documentElement.dataset.tutup = 1))
       .catch(() => {});
   } else document.documentElement.dataset.tutup = 1;
@@ -140,14 +143,22 @@ const segarkan = () => {
     'scroll',
     () => (
       (document.documentElement.dataset.gulir = +(scrollY > $('#depan').offsetHeight - 160)),
-      ($('#surau').style.marginTop = $('#halaman').style.marginTop = -Math.min(innerHeight, scrollY) * 0.35 + 'px')
+      (document.documentElement.dataset.geser = +(scrollY > 24)),
+      ($('#surau').style.translate = $('#halaman').style.translate = `0 ${(-Math.min(innerHeight, scrollY) * 0.35).toFixed(1)}px`)
     ),
     { passive: true },
   );
   if (matchMedia('(hover:hover)').matches && !tenang()) {
+    let gk = null;
     addEventListener('pointermove', (e) => {
-      $('#surau').style.setProperty('--gx', (e.clientX / innerWidth - 0.5) * -14 + 'px');
-      $('#surau').style.setProperty('--gy', (e.clientY / innerHeight - 0.5) * -6 + 'px');
+      if (document.documentElement.dataset.gulir == '1' || document.documentElement.dataset.tutup == '1') return;
+      gk ??
+        requestAnimationFrame(() => {
+          $('#surau').style.setProperty('--gx', ((gk.clientX / innerWidth - 0.5) * -14).toFixed(1) + 'px');
+          $('#surau').style.setProperty('--gy', ((gk.clientY / innerHeight - 0.5) * -6).toFixed(1) + 'px');
+          gk = null;
+        });
+      gk = e;
     });
   }
   let menit = -1;

@@ -43,13 +43,16 @@ void main(){
     U,
     cv,
     siap = false,
+    hemat = 1,
+    jarak = 80,
     akhir = 0,
     alt = null,
     tuju = { alt: 30, sore: 0, fase: 0.5, S: [0.3, 0.7], B: [-1, -1] },
     kini;
   const tenang = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ukur = () => {
-    const s = Math.min(1, 900 / innerWidth) * Math.min(devicePixelRatio, 1.5) * (/[?&]tv\b/.test(location.search) ? 0.6 : 1);
+    // langit itu lembut, jadi 0,6 juta titik sudah cukup di layar apa pun; kurang dari itu kalau kartu grafisnya lambat
+    const s = Math.min(devicePixelRatio, 1.5, Math.sqrt((6e5 * hemat) / (innerWidth * innerHeight))) * (/[?&]tv\b/.test(location.search) ? 0.6 : 1);
     cv.width = Math.round(innerWidth * s);
     cv.height = Math.round(innerHeight * s);
     gl.viewport(0, 0, cv.width, cv.height);
@@ -60,7 +63,9 @@ void main(){
     if (
       document.hidden ||
       document.documentElement.dataset.tutup == '1' ||
-      t - akhir < (tenang ? 900 : document.documentElement.classList.contains('tv') ? 140 : 32)
+      document.documentElement.dataset.gulir == '1' ||
+      // awannya berjalan pelan: 12 gambar per detik sudah halus. Lebih rapat hanya saat jamnya digeser
+      t - akhir < (tenang ? 900 : document.documentElement.classList.contains('tv') ? 140 : Math.abs(tuju.alt - kini.alt) > 0.05 ? Math.max(32, jarak / 2.5) : jarak)
     )
       return;
     const dt = Math.min(0.2, (t - akhir) / 1000),
@@ -101,7 +106,30 @@ void main(){
     U = Object.fromEntries(['R', 'T', 'alt', 'sore', 'fase', 'S', 'B', 'lebar'].map((n) => [n, gl.getUniformLocation(p, n)]));
     kini = JSON.parse(JSON.stringify(tuju));
     ukur();
-    addEventListener('resize', ukur);
+    // berapa lama satu gambar? Kalau lambat, resolusi dan kerapatannya diturunkan supaya gulirannya tetap mulus
+    const titik = new Uint8Array(4),
+      coba = () => {
+        const a = performance.now();
+        gl.uniform2f(U.R, cv.width, cv.height);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, titik);
+        return performance.now() - a;
+      };
+    coba();
+    for (let n = 0; n < 3; n++) {
+      const t = coba();
+      jarak = Math.max(80, t * 30);
+      if (t < 9) break;
+      hemat *= t > 40 ? 0.15 : 0.45;
+      ukur();
+    }
+    let lw = innerWidth,
+      lh = innerHeight;
+    addEventListener('resize', () => {
+      if (innerWidth == lw && Math.abs(innerHeight - lh) < 120) return; // bilah alamat HP yang naik turun
+      ((lw = innerWidth), (lh = innerHeight));
+      ukur();
+    });
     requestAnimationFrame(gambar);
     return (siap = true);
   };

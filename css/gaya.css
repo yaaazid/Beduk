@@ -3209,3 +3209,18 @@ dialog.bawah h3 {
 .tv :is(.jm-pesan, .jm-info, .jm-atas) {
   text-shadow: 0 2px 5px rgba(0, 0, 0, 0.75);
 }
+
+/* alas menu atas saat isi depan lewat di belakangnya */
+#atas::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -22px;
+  z-index: -1;
+  background: linear-gradient(#0b1720f2 45%, #0b172000);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+[data-geser='1']:not([data-gulir='1']) #atas::before {
+  opacity: 1;
+}

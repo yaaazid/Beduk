@@ -1,5 +1,5 @@
 /* Menyimpan aplikasi supaya tetap terbuka tanpa internet. Naikkan VERSI setiap ada perubahan. */
-const VERSI = 'beduk-4';
+const VERSI = 'beduk-5';
 const INTI = [
   './',
   'css/gaya.css',
